@@ -2,7 +2,8 @@
 """Freeshard Server Registry heartbeat, run from cron. Python 3.8+, standard library only.
 
 Works with any server software: it runs outside the game server, checks that the game port answers, reads the
-player count from a file, a log line or a command, and sends one heartbeat (docs/protocol-v1.md).
+player count from a file, a log line or a command, and sends one heartbeat (docs/protocol-v1.md). With no count
+source configured it sends a status-only heartbeat: up, with no player count.
 
     */5 * * * *  REGISTRY_TOKEN_FILE=/etc/freeshard/token /usr/local/bin/heartbeat.py --config /etc/freeshard/heartbeat.ini
 
@@ -23,7 +24,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 DEFAULT_URL = "https://registry.eveofdarkness.org/v1/heartbeat"
 
 
@@ -40,7 +41,8 @@ def port_open(host, port, timeout=5.0):
 
 
 def players_from(cfg):
-    """The connected count, from the first configured source: players_file, players_command or players_log."""
+    """The connected count, from the first configured source: players_file, players_command or players_log.
+    None if none is configured: the heartbeat is then status-only."""
     if cfg.get("players_file"):
         text = Path(cfg["players_file"]).read_text(errors="replace")
         key = cfg.get("players_key")
@@ -66,7 +68,7 @@ def players_from(cfg):
             if m:
                 return int(m.group(1))
         raise RuntimeError("no line in players_log matched players_regex")
-    raise RuntimeError("set one of players_file, players_command or players_log")
+    return None
 
 
 def read_token(cfg):
@@ -138,11 +140,12 @@ def main(argv=None):
     try:
         players = players_from(cfg)
     except Exception as e:  # a missing file or an odd log line shouldn't stop the server being shown as up
-        log(f"can't read the player count ({e}); sending 0")
-        players = 0
+        log(f"can't read the player count ({e}); sending the heartbeat without one")
+        players = None
 
-    body = {"v": 1, "name": cfg["name"], "players": max(0, players), "interval_s": interval,
-            "script": f"cron-{VERSION}"}
+    body = {"v": 1, "name": cfg["name"], "interval_s": interval, "script": f"cron-{VERSION}"}
+    if players is not None:  # left out, not 0: 0 would mean "up, nobody connected"
+        body["players"] = max(0, players)
     for key in ("visibility", "address", "ruleset", "software"):
         if cfg.get(key):
             body[key] = cfg[key]

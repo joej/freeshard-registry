@@ -106,8 +106,26 @@ class CronSender(unittest.TestCase):
         self.assertAlmostEqual(second + 30, 2 * (first + 30), delta=5)
         self.assertEqual(self.state()["fails"], 2)
 
-    def test_unreadable_count_sends_zero(self):
+    def test_unreadable_count_is_left_out_not_sent_as_zero(self):
         (self.dir / "online.txt").write_text("garbage")
+        r = self.run_sender()
+        line = self.received()[0]
+        self.assertNotIn('"players"', line)
+        self.assertIn('"name": "Test"', line)
+        self.assertIn("without one", r.stderr)
+
+    def test_no_count_source_sends_status_only(self):
+        ini = self.dir / "hb.ini"
+        ini.write_text("\n".join(l for l in ini.read_text().splitlines() if not l.startswith("players_file")) + "\n")
+        r = self.run_sender()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        line = self.received()[0]
+        self.assertNotIn('"players"', line)
+        self.assertIn("token=ok", line)
+        self.assertEqual(r.stderr, "")  # status-only is a normal setup, not a warning
+
+    def test_zero_is_sent_as_zero(self):
+        (self.dir / "online.txt").write_text("0\n")
         self.run_sender()
         self.assertIn('"players": 0', self.received()[0])
 

@@ -49,7 +49,7 @@ User-Agent: <YourSender>/<version>
 |---|---|---|---|---|
 | `v` | integer | yes | `1` | Protocol version. |
 | `name` | string | yes | 1–64 characters | The server's own name, as configured on the server. |
-| `players` | integer | yes | 0–100000 | Connected clients. Shown by the registry as **connected**: see 3.2. |
+| `players` | integer | no | 0–100000 | Connected clients. Shown by the registry as **connected**: see 3.2. Leave it out (or send `null`) if the sender doesn't know the count. |
 | `visibility` | string | no | `public`, `unlisted`, `private` | Default `public`. See 3.3. |
 | `address` | string | no | `host:port`, at most 255 characters, port 1–65535 | Where players connect. Omit it to publish no address. See 3.3. |
 | `ruleset` | string | no | at most 64 characters | Free text, e.g. `classic-1.65`. |
@@ -68,6 +68,11 @@ User-Agent: <YourSender>/<version>
 `ClientService.ClientCount`; other software should send its nearest equivalent. It includes clients on the login and character-select screens, GMs, and several clients
 run by one person. The registry therefore labels it **connected**, never "players", wherever it is shown. It is
 self-reported, and the registry says so.
+
+A heartbeat without `players` is **status-only**: the server is up, and its count isn't reported. The registry
+stores it as "not reported", never as 0, shows "Not sent" instead of a number, and leaves the server out of the
+connected figures and totals while still counting it as up. Send 0 only when the server knows nobody is connected.
+A sender that can't read the count on one occasion should leave `players` out, not send 0.
 
 ### 3.3 Visibility
 

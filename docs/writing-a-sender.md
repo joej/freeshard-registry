@@ -23,8 +23,26 @@ User-Agent: MySender/1.0
 {"v": 1, "name": "My Shard", "players": 12, "interval_s": 300, "uptime_s": 86400, "script": "1.0"}
 ```
 
-`v`, `name` and `players` are required. Send `interval_s` so the registry knows when you're late, and `uptime_s` if
-you know it, so restarts show up in the history.
+Only `v` and `name` are required. Send `players` if you can (see rule 7), `interval_s` so the registry knows when
+you're late, and `uptime_s` if you know it, so restarts show up in the history.
+
+## The minimum: status only
+
+A sender that only checks that the game port answers, and sends no count, is enough to be listed as up or down.
+This shell version runs from cron every 5 minutes:
+
+```sh
+#!/bin/sh
+# Status only: if the game port answers, say the server is up. Run from cron every 5 minutes.
+nc -z -w 5 127.0.0.1 10300 || exit 0
+curl -fsS --max-time 10 https://registry.eveofdarkness.org/v1/heartbeat \
+  -H "Authorization: Bearer $(cat /etc/freeshard/token)" \
+  -H "Content-Type: application/json" -H "User-Agent: status-only-sh/1" \
+  -d '{"v": 1, "name": "My Shard", "interval_s": 300}'
+```
+
+It doesn't follow rule 5 (it keeps sending after a 401 or 429). For that, and for a count when you have one, use
+[`senders/cron/`](../senders/cron/), which sends status-only heartbeats when no count source is configured.
 
 ## Rules
 
@@ -46,7 +64,8 @@ you know it, so restarts show up in the history.
 6. **Don't send a "going down" heartbeat.** You don't need one: the registry marks a server down when heartbeats
    stop, and crashes don't send one anyway.
 7. **`players` is connected clients**, as your server counts them: login screens, staff and alts included. Say in
-   your README what your count includes.
+   your README what your count includes. If you can't read the count, leave `players` out; never send 0 for
+   "unknown".
 8. **HTTPS only** to the registry. Plain HTTP is fine only to a loopback test receiver.
 
 ## Testing

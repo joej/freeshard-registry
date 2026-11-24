@@ -6,7 +6,7 @@ game down and needs no change to it.
 Each run it:
 1. checks that the game port answers (if not, it sends nothing, and the registry shows the server down once
    heartbeats stop);
-2. reads the connected count from a file, a command or the last matching log line;
+2. reads the connected count from a file, a command or the last matching log line, if one is configured;
 3. sends one heartbeat, and remembers any back-off the registry asked for until the next run.
 
 It needs Python 3.8 or later and nothing else.
@@ -37,7 +37,9 @@ Most servers can write a number somewhere. In order of preference:
 - **A command** (`players_command`), e.g. a database query on an "online" table.
 - **A log line** (`players_log` and `players_regex`): the last match in the last 256 KB of the log.
 
-If the count can't be read, it sends 0 rather than nothing, so the server still shows as up.
+With none of the three set, it sends **status-only** heartbeats: the registry shows the server as up or down, with
+no player count. If a configured count can't be read, it sends that run's heartbeat without a count (never 0), so
+the server still shows as up, and says why on stderr.
 
 ## What it doesn't know
 
