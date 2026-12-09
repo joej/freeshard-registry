@@ -50,7 +50,7 @@ User-Agent: <YourSender>/<version>
 | `v` | integer | yes | `1` | Protocol version. |
 | `name` | string | yes | 1–64 characters | The server's own name, as configured on the server. |
 | `players` | integer | no | 0–100000 | Connected clients. Shown by the registry as **connected**: see 3.2. Leave it out (or send `null`) if the sender doesn't know the count. |
-| `visibility` | string | no | `public`, `unlisted`, `private` | Default `public`. See 3.3. |
+| `visibility` | string | no | `public`, `unlisted`, `private` | Can make the visibility chosen at registration more restrictive, never less. See 3.3. |
 | `address` | string | no | `host:port`, at most 255 characters, port 1–65535 | Where players connect. Omit it to publish no address. See 3.3. |
 | `ruleset` | string | no | at most 64 characters | Free text, e.g. `classic-1.65`. |
 | `software` | string | no | at most 64 characters | Server software, e.g. `OpenDAoC`. Reported only: see 3.4. |
@@ -75,6 +75,10 @@ connected figures and totals while still counting it as up. Send 0 only when the
 A sender that can't read the count on one occasion should leave `players` out, not send 0.
 
 ### 3.3 Visibility
+
+The operator chooses a server's visibility when registering it, and can change it on the registry's site. A
+heartbeat's `visibility` applies only if it is more restrictive: a server registered as `unlisted` that sends
+`public` stays unlisted, and one that sends `private` is treated as private. Most senders leave it out.
 
 - `public`: listed, with the address if one is sent.
 - `unlisted`: not in the public list, and its address is never shown anywhere, even if one is sent. Its name and
@@ -126,6 +130,9 @@ while suspended. The operator sees the suspension on their page, and lifting it 
   rely on this to read `field` without a JSON parser.
 - One rejected field is reported per response, the first one found in the table order of 3.1.
 
+The registry also shows the operator the last rejected heartbeat on the server's page: when, which field, and the
+message. An operator whose sender's log isn't watched still finds out.
+
 ## 5. Rate
 
 - The registry records at most one heartbeat per token per 50 seconds. Extra heartbeats get `429` and are not
@@ -149,6 +156,7 @@ else 300:
 - **gone**: no heartbeat for 30 days (a registry setting). The server is delisted and its alerts pause; its history
   stays. Its next accepted heartbeat lists it again, or the operator can re-enable it on the registry's site.
   Nothing has to be registered again.
+- **maintenance**: reserved for a planned outage that the operator sets on the registry's site. Not used yet.
 
 **Registry outages.** The registry records its own outages. A gap in a server's history that falls inside a
 registry outage is not counted as that server's downtime, and it is excluded from any analysis of its population.

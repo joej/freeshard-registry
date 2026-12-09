@@ -6,8 +6,8 @@ A public, opt-in list of community game servers, with open data on how many peop
 - **Live API:** https://registry.eveofdarkness.org/api/v1/
 - **Open data (CC0):** https://registry.eveofdarkness.org/data/registry/
 
-Any community server can take part: emulators, private servers, test shards. The registry started with Dark Age of
-Camelot (OpenDAoC and Dawn of Light), and other games are welcome.
+Any community server can take part: emulators, private servers, test shards. The registry started with DAoC
+freeshards (OpenDAoC and Dawn of Light), and other freeshard projects are welcome.
 
 ## How it works
 
