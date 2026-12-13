@@ -27,7 +27,7 @@ The site's visibility rules apply (see [protocol-v1.md](protocol-v1.md), 3.3):
 
 | Server visibility | In `/servers` | `/servers/{id}` and `?ids=` | Address | In `/totals` |
 |---|---|---|---|---|
-| public | yes | yes | if the server publishes one | overall and `by_game` |
+| public | yes | yes | if the operator entered a public connect address | overall and `by_game` |
 | unlisted | no | yes | never | overall and `by_game` |
 | private | no | no (404, or left out) | never | overall only |
 
@@ -79,7 +79,7 @@ curl -A 'MyLauncher/1.2' 'https://registry.eveofdarkness.org/api/v1/servers?game
 
 - `players` is the server's own count of connected clients (protocol-v1 3.2). It is `null` unless the server is up,
   and also when the server is up but sends no count (a status-only heartbeat).
-- `address` is empty unless the server is public and its last heartbeat published an address.
+- `address` is empty unless the server is public and its operator entered a connect address on the registry site (never one a heartbeat sends; protocol-v1 3.3). An address that isn't publicly reachable is never published.
 - `status_since` and `last_heartbeat_at` are `null` for a server that has never sent a heartbeat.
 
 **Several servers at once: `ids`.** Up to 100 ids, comma-separated, for a client that keeps a list of saved servers.

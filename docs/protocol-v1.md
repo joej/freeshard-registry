@@ -51,7 +51,7 @@ User-Agent: <YourSender>/<version>
 | `name` | string | yes | 1–64 characters | The server's own name, as configured on the server. |
 | `players` | integer | no | 0–100000 | Connected clients. Shown by the registry as **connected**: see 3.2. Leave it out (or send `null`) if the sender doesn't know the count. |
 | `visibility` | string | no | `public`, `unlisted`, `private` | Can make the visibility chosen at registration more restrictive, never less. See 3.3. |
-| `address` | string | no | `host:port`, at most 255 characters, port 1–65535 | Where players connect. Omit it to publish no address. See 3.3. |
+| `address` | string | no | `host:port`, at most 255 characters, port 1–65535 | Where the server says players connect. Shown only to the server's operators, never published. See 3.3. |
 | `ruleset` | string | no | at most 64 characters | Free text, e.g. `classic-1.65`. |
 | `software` | string | no | at most 64 characters | Server software, e.g. `OpenDAoC`. Reported only: see 3.4. |
 | `uptime_s` | integer | no | ≥ 0 | Seconds since the server process started. |
@@ -80,16 +80,21 @@ The operator chooses a server's visibility when registering it, and can change i
 heartbeat's `visibility` applies only if it is more restrictive: a server registered as `unlisted` that sends
 `public` stays unlisted, and one that sends `private` is treated as private. Most senders leave it out.
 
-- `public`: listed, with the address if one is sent.
-- `unlisted`: not in the public list, and its address is never shown anywhere, even if one is sent. Its name and
+- `public`: listed, with the connect address the operator entered on the registry site, if any.
+- `unlisted`: not in the public list, and no address is published. Its name and
   connected counts are still shared: in totals, history and the exported census data.
 - `private`: for test servers and private shards. Its name and address are never published. Its connected counts
   are published anonymously: in totals, history and the exported census data, under a stable id that doesn't
   identify the server, never under its name.
 
-An `address` that isn't publicly reachable (a private, loopback or internal-network address) is accepted and
-recorded, never published, whatever the visibility. The registry warns the operator on their page; it does not
-reject the heartbeat.
+**Addresses.** The registry publishes only the connect address the operator enters on the registry site, and only
+for a `public` listing. The `address` a heartbeat sends is never published, whatever the visibility: the operator
+sees it on their page as what the server reports. A `public` listing can't have a private, loopback or
+internal-network connect address; `unlisted` and `private` listings can. A heartbeat is never rejected for its
+`address`, and nothing changes automatically. The operator's page explains instead: it says when the reported
+address isn't public (players are given only the registered address), and when it differs from the registered one
+(the operator can mark that as expected, e.g. behind NAT or Docker). A public reported address can be filled into
+the form in one click; the operator still saves it.
 
 ### 3.4 Name and server type
 
@@ -104,8 +109,8 @@ the registry shows. The heartbeat's `software` is recorded as reported.
 | Status | Body | Meaning | What the sender should do |
 |---|---|---|---|
 | `204` | none | Accepted and recorded. | Continue at the normal interval. |
-| `401` | none | Token missing or unknown. | Stop. Only a new token fixes it. |
-| `403` | none | Token revoked. | Stop. Only a new token fixes it. |
+| `401` | none | Token missing or unknown. | Stop sending. Only a new token fixes it (see below). |
+| `403` | none | Token revoked. | Stop sending. Only a new token fixes it (see below). |
 | `422` | JSON, 4.1 | The body was rejected. Nothing was recorded. | Log `field` and `message` once; retry at most hourly. |
 | `429` | none | Too many heartbeats from this token. | Back off; honour `Retry-After` (seconds) if present. |
 | `5xx`, timeout | any | The registry has a problem. | Back off, doubling up to one hour; resume the normal interval after a success. |
@@ -113,8 +118,9 @@ the registry shows. The heartbeat's `software` is recorded as reported.
 A `422` does not mean "stop": the cause can be on the registry's side (a validation bug, or a limit that changes).
 A sender that stops would stay silent until someone restarts it.
 
-`401` and `403` are used only for token problems, because a sender stops on them until it is restarted with a new
-token. A server that a moderator has suspended still gets `204`: its heartbeats are recorded, but it is not listed
+`401` and `403` are used only for token problems, because a sender stops sending on them. Only a new token fixes
+it: a sender may watch for a new token (its configuration, a file, an environment variable) and resume when the
+token changes, but must not retry with the same token. A server that a moderator has suspended still gets `204`: its heartbeats are recorded, but it is not listed
 while suspended. The operator sees the suspension on their page, and lifting it needs nothing from the server.
 
 ### 4.1 Rejection body
@@ -158,6 +164,11 @@ else 300:
   Nothing has to be registered again.
 - **maintenance**: reserved for a planned outage that the operator sets on the registry's site. Not used yet.
 
+The registry works out statuses once a minute and stores them; every reader (the public API, the monitoring
+feed) sees that stored status. So a server that stops shows as down between `I + 120` and `2 × I + 180`
+seconds after it stops (`2 × I + 120` to `2 × I + 180` after its last heartbeat): 7 to 13 minutes at the
+default interval, 3 to 5 minutes at 60 seconds.
+
 **Registry outages.** The registry records its own outages. A gap in a server's history that falls inside a
 registry outage is not counted as that server's downtime, and it is excluded from any analysis of its population.
 
@@ -169,11 +180,13 @@ registry outage is not counted as that server's downtime, and it is excluded fro
 | Hourly rollups: min, max and mean `players`, number of heartbeats | 2 years |
 | Daily rollups | indefinitely |
 | Token | SHA-256 hash only, until revoked |
-| Request source IP | not written to the registry's database |
+| Request source IP | not written to the registry's database. The latest one per server is kept in memory for at most 24 hours, shown only to that server's operators, and never in the API or exports. |
 
 Population history is per-server totals; it contains no player data.
 
-**Source IPs in logs.** The registry's database never stores a request's source IP. The web server, the application
+**Source IPs in logs.** The registry's database never stores a request's source IP. The latest source IP of each
+server is kept only in memory (tmpfs), for at most 24 hours, and shown only to that server's operators. The web
+server, the application
 server and the operating system log it, for operations and abuse handling, and those logs are deleted after
 **30 days**. This applies to every server that sends heartbeats, including `private` and `unlisted`
 servers and servers that send no `address`: their IP appears in these logs like any other.

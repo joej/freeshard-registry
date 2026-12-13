@@ -56,7 +56,7 @@ It doesn't follow rule 5 (it keeps sending after a 401 or 429). For that, and fo
    | Response | Do |
    |---|---|
    | `204` | Carry on. |
-   | `401`, `403` | Stop and say so in the log. Only a new token helps. |
+   | `401`, `403` | Stop sending and say so in the log. Only a new token helps: you may watch for a new token and resume when it changes, but never retry with the same one. |
    | `422` | Log the `field` and `message` once. Retry at most hourly, don't stop. |
    | `429` | Wait `Retry-After` seconds if given, otherwise one interval. |
    | `5xx`, timeout, network error | Back off, doubling the wait up to an hour. Back to normal after a success. |
