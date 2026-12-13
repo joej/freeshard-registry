@@ -282,7 +282,7 @@ namespace DOL.GS.Scripts
                     // without contacting the registry, and resume as soon as it changes.
                     string what = code == 403 ? "revoked" : "doesn't know";
                     log.Error($"Registry heartbeat: {code}, the registry {what} the token from {tokenSource}. "
-                        + $"Get a new token on your server's page at {endpoint.Host}, then {HowToReplace(tokenSource)}. "
+                        + $"Get a new token on the Tokens tab of your server's page at {endpoint.Host} (Replace the token), then {HowToReplace(tokenSource)}. "
                         + $"Nothing is sent until the token changes; checking every {TokenCheckText}.");
                     rejectedToken = token;
                     timer?.Change(TokenCheck, TokenCheck);

@@ -17,7 +17,8 @@ change.
    With the Docker image, set `SCRIPT_ASSEMBLIES=System.Net.Http` instead. Without this line the server stops at
    startup with `Script compilation: False` (current OpenDAoC reports it as `BadImageFormatException: Bad IL
    format`).
-3. Register the server at https://registry.eveofdarkness.org/operators/register/ and put its token in a file:
+3. Register the server at https://registry.eveofdarkness.org/operators/register/. Copy its token from the Tokens
+   tab of your server's page and put it in a file:
 
    ```sh
    (umask 077; echo 'odr1_...' > config/registry-token)
@@ -36,15 +37,17 @@ The script takes the token from the first of these that is set:
 | 2 | the file `config/registry-token` in the server folder (first line), or the file named by `REGISTRY_TOKEN_FILE` | yes: write the new token into the file |
 | 3 | the server property `registry_token` (category "registry") | yes: change it, then type `/serverproperties refresh` in game (Admin) |
 
-**To change the token, write the new one into the file.** The script picks it up within 10 minutes, or within one
-interval if that's shorter.
+**To change the token**, get a new one on the Tokens tab of your server's page at registry.eveofdarkness.org
+(Replace the token), then write it into the file. "Replace the token" issues a new token and revokes the old ones.
+The script picks it up within 10 minutes, or within one interval if that's shorter.
 
 - The log says which of the three is in use, never the token itself. If a higher one overrides `registry_token`,
   the log says so, so a change to the property that seems to do nothing is explained.
 - Prefer the file or the environment variable. With OpenDAoC's default logging (Debug), the server writes every
   server property's value to `logs/server.log` at startup, so a token in `registry_token` ends up in the log.
 - If the registry refuses the token (401 unknown, 403 revoked), the script sends nothing more with it. The log
-  says what to do. The script looks for a new token every 10 minutes (or every interval if shorter), without
+  says what to do: get a new token on the Tokens tab of your server's page (Replace the token), then put it where
+  the old one was. The script looks for a new token every 10 minutes (or every interval if shorter), without
   contacting the registry, and starts sending again as soon as the token changes.
 - With no token at all, it sends nothing and looks for one on the same schedule, so you can add the file later
   without a restart.
