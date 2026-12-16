@@ -3,7 +3,7 @@
 A public, opt-in list of community game servers, with open data on how many people play on them.
 
 - **Site:** https://registry.eveofdarkness.org/
-- **Live API:** https://registry.eveofdarkness.org/api/v1/
+- **Live API:** https://registry.eveofdarkness.org/api/v1/docs
 - **Open data (CC0):** https://registry.eveofdarkness.org/data/registry/
 
 Any community server can take part: emulators, private servers, test shards. The registry started with DAoC
