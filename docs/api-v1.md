@@ -14,6 +14,7 @@ Live status and player counts of registered servers, for launchers, websites and
 - Free for any use, including launchers, websites, bots and apps.
 - Poll no more often than once every 60 seconds.
 - Send a `User-Agent` that names your client and its version, e.g. `MyLauncher/1.2`.
+- At most 120 requests a minute from one client; past that the API answers `429`.
 - Back off when told to: on `429`, wait for the `Retry-After` seconds; on `5xx` or a timeout, retry later, waiting
   longer each time.
 - Where you show the data, credit "Eve of Darkness registry".
@@ -70,13 +71,14 @@ curl -A 'MyLauncher/1.2' 'https://registry.eveofdarkness.org/api/v1/servers?game
   {
     "id": "srv_abc123def4", "name": "Example Shard", "game": "daoc", "game_name": "Dark Age of Camelot",
     "software": "opendaoc", "software_name": "OpenDAoC", "purpose": "live", "country": "DE", "region": "",
-    "website": "https://example.org", "listed": true, "status": "up", "status_since": "2026-11-18T09:12:00Z",
+    "website": "https://example.org", "discord": "https://discord.gg/abc123", "listed": true, "status": "up", "status_since": "2026-11-18T09:12:00Z",
     "players": 42, "address": "play.example.org:10300", "ruleset": "classic-1.65",
     "last_heartbeat_at": "2026-11-21T14:05:31Z"
   }
 ]
 ```
 
+- `discord` is a Discord invite link (always `https://discord.gg/<code>`) the operator registered, or empty.
 - `players` is the server's own count of connected clients (protocol-v1 3.2). It is `null` unless the server is up,
   and also when the server is up but sends no count (a status-only heartbeat).
 - `address` is empty unless the server is public and its operator entered a connect address on the registry site (never one a heartbeat sends; protocol-v1 3.3). An address that isn't publicly reachable is never published.
