@@ -29,16 +29,17 @@ anonymous id only). A server is shown down when its heartbeats stop, so a crash 
 | [`docs/api-v1.md`](docs/api-v1.md) | launchers, sites, bots | Reading server lists, status and history |
 | [`docs/data.md`](docs/data.md) | researchers | The nightly open data files |
 | [`docs/emulators.md`](docs/emulators.md) | sender authors | Where a heartbeat could hook into other emulators (leads, not tested) |
-| [`senders/opendaoc/`](senders/opendaoc/) | operators | Drop-in script for OpenDAoC and Dawn of Light |
-| [`senders/cron/`](senders/cron/) | operators | Out-of-process sender for any server: port check plus a player count from a file, command or log |
+| [`senders/opendaoc/`](senders/opendaoc/) | operators | Drop-in script for OpenDAoC, with install instructions |
+| [`senders/cron/`](senders/cron/) | operators | Out-of-process sender for any server: port check plus a player count from a file, command or log. Use it for Dawn of Light |
 | [`tools/test_receiver.py`](tools/test_receiver.py) | sender authors | A local stand-in registry for testing |
 | [`games.json`](games.json) | everyone | The game codes the registry knows |
 
 ## Running a server?
 
 1. Register it at https://registry.eveofdarkness.org/operators/register/.
-2. Install a sender: [`senders/opendaoc/`](senders/opendaoc/) for OpenDAoC or DOL, otherwise
-   [`senders/cron/`](senders/cron/).
+2. Install a script:
+   - **OpenDAoC:** [instructions](senders/opendaoc/README.md#install) for `RegistryHeartbeat.cs`.
+   - **Dawn of Light and everything else:** [instructions](senders/cron/README.md#install) for the cron script.
 3. Your server's page on the registry shows when the first heartbeat arrives.
 
 ## Contributing
