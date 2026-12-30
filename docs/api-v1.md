@@ -20,7 +20,7 @@ Live status and player counts of registered servers, for launchers, websites and
 - Where you show the data, credit "Eve of Darkness registry".
 - Access may be limited for abuse.
 
-Questions, or a use that doesn't fit these rules: `registry@eveofdarkness.org`.
+Questions, or a use that doesn't fit these rules: [open an issue](https://github.com/joej/freeshard-registry/issues).
 
 ## What you can see
 
@@ -130,6 +130,8 @@ The game codes the `game` filter takes, with their names: `[{"code": "daoc", "na
 a game, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## For launcher authors
+
+Code to copy: [launchers.md](launchers.md).
 
 - Fetch `/servers?game=<code>&status=up` when the launcher opens and at most once a minute after that.
 - To refresh a saved list of servers, use one `?ids=` request, not one request per server.

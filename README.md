@@ -25,6 +25,7 @@ anonymous id only). A server is shown down when its heartbeats stop, so a crash 
 |---|---|---|
 | [`docs/protocol-v1.md`](docs/protocol-v1.md) | sender authors | The heartbeat: request, fields, responses, rate, what's recorded and for how long |
 | [`docs/writing-a-sender.md`](docs/writing-a-sender.md) | sender authors | How to write one for your server software |
+| [`docs/launchers.md`](docs/launchers.md) | launcher and site authors | Show a server's status: C# and JavaScript to copy |
 | [`docs/api-v1.md`](docs/api-v1.md) | launchers, sites, bots | Reading server lists, status and history |
 | [`docs/data.md`](docs/data.md) | researchers | The nightly open data files |
 | [`docs/emulators.md`](docs/emulators.md) | sender authors | Where a heartbeat could hook into other emulators (leads, not tested) |
