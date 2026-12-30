@@ -1,12 +1,18 @@
-# OpenDAoC and Dawn of Light
+# OpenDAoC
 
 `RegistryHeartbeat.cs` is a drop-in server script. It runs inside the game server, sends a heartbeat every 5
 minutes, and knows the exact connected count and the server's uptime. It needs no database change and no client
 change.
 
+**Dawn of Light (DOLSharp):** this script does not work there, because it uses OpenDAoC's `ClientService`. Use the
+[cron sender](../cron/) instead.
+
 ## Install
 
-1. Copy `RegistryHeartbeat.cs` into the server's `scripts/` folder.
+For the Docker image, see [Docker](#docker).
+
+1. Download [`RegistryHeartbeat.cs`](https://raw.githubusercontent.com/joej/freeshard-registry/main/senders/opendaoc/RegistryHeartbeat.cs)
+   into the server's `scripts/` folder.
 2. Add `System.Net.Http` to the script assemblies in `config/serverconfig.xml` (comma-separated if there are
    others):
 
@@ -14,9 +20,8 @@ change.
    <ScriptAssemblies>System.Net.Http</ScriptAssemblies>
    ```
 
-   With the Docker image, set `SCRIPT_ASSEMBLIES=System.Net.Http` instead. Without this line the server stops at
-   startup with `Script compilation: False` (current OpenDAoC reports it as `BadImageFormatException: Bad IL
-   format`).
+   Without this line the server stops at startup with `Script compilation: False` (current OpenDAoC reports it as
+   `BadImageFormatException: Bad IL format`).
 3. Register the server at https://registry.eveofdarkness.org/operators/register/. Copy its token from the Tokens
    tab of your server's page and put it in a file:
 
@@ -26,6 +31,32 @@ change.
 
 4. Restart the server. Its log says where the token came from, then `Registry heartbeat 0.8.0: every 300 s to ...`.
    Your server's page on the registry shows the first heartbeat about 30 seconds later.
+
+### Docker
+
+1. Put `RegistryHeartbeat.cs` in the `scripts` folder the container uses.
+2. Set two environment variables on the game server's container, instead of editing `serverconfig.xml` and writing
+   the token file:
+
+   ```
+   SCRIPT_ASSEMBLIES=System.Net.Http
+   REGISTRY_TOKEN=odr1_...
+   ```
+
+3. Recreate the container, so that it gets the new variables.
+
+### If nothing arrives
+
+| What you see | What to do |
+|---|---|
+| The server stops at startup with `Script compilation: False` or `Bad IL format` | `System.Net.Http` is missing from the script assemblies (step 2). |
+| No line with `Registry heartbeat` in the log | The script isn't in the `scripts` folder the server reads. |
+| The log says there is no token | Check the file's name and folder: `config/registry-token`, with no `.txt` at the end. |
+| The log says the token was refused | Get a new token on the Tokens tab (Replace the token) and put it where the old one was. |
+| The log says a field was rejected | Fix that field. The script tries again within an hour, or at once after a restart. |
+| The log says the registry can't be reached | The server needs outgoing HTTPS to `registry.eveofdarkness.org`. |
+
+Still stuck? [Open an issue](https://github.com/joej/freeshard-registry/issues), without the token.
 
 ## The token
 
