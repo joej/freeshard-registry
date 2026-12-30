@@ -3,8 +3,9 @@
 **Unverified.** These are leads from a survey, not checked against each project's source. Before writing a sender,
 confirm the hook exists in the version you run. Corrections are welcome: see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-Only OpenDAoC / Dawn of Light has a tested sender ([`senders/opendaoc/`](../senders/opendaoc/)). Every server can
-use the out-of-process [`senders/cron/`](../senders/cron/) today.
+Only OpenDAoC has a tested sender ([`senders/opendaoc/`](../senders/opendaoc/)). It does not compile on Dawn of
+Light (DOLSharp), which has no `ClientService`. Every server can use the out-of-process
+[`senders/cron/`](../senders/cron/) today.
 
 ## Extension mechanisms
 
