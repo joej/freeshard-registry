@@ -19,6 +19,8 @@ Live status and player counts of registered servers, for launchers, websites and
   longer each time.
 - Where you show the data, credit "Eve of Darkness registry".
 - Access may be limited for abuse.
+- The [terms of use](https://registry.eveofdarkness.org/terms/) apply. The API and its data come as is, without
+  warranty. If you show them in your own site, launcher or app, you are responsible for it and its users.
 
 Questions, or a use that doesn't fit these rules: [open an issue](https://github.com/joej/freeshard-registry/issues).
 
