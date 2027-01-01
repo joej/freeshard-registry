@@ -46,8 +46,7 @@ The data has nothing about players, no addresses and no websites.
 
 ## Where it is
 
-- https://registry.eveofdarkness.org/data/registry/ (the only published copy; browse it, or fetch `MANIFEST.csv`
-  first and download what changed)
-- The Internet Archive's Wayback Machine, each month when it closes
+https://registry.eveofdarkness.org/data/registry/ is the only published copy. Browse it, or fetch `MANIFEST.csv`
+first and download what changed.
 
 For live status rather than history, use the read API: [api-v1.md](api-v1.md).
